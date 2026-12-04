@@ -21,19 +21,55 @@ Execute the C Program for the desired output.
 # PROGRAM:
 
 ## Write a C program that implements a producer-consumer system with two processes using Semaphores.
+```
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+#include <sys/wait.h>
 
+int main() {
+    int semid;
+    key_t key = ftok("progfile", 65);
 
+    semid = semget(key, 1, 0666 | IPC_CREAT);
 
+    semctl(semid, 0, SETVAL, 1);
+
+    if (fork() == 0) {
+        // Producer
+        printf("Producer is producing data\n");
+        semctl(semid, 0, SETVAL, 0);
+        printf("Producer finished\n");
+    }
+    else {
+        wait(NULL);
+        // Consumer
+        printf("Consumer is consuming data\n");
+        semctl(semid, 0, SETVAL, 1);
+        printf("Consumer finished\n");
+    }
+
+    semctl(semid, 0, IPC_RMID);
+    return 0;
+}
+
+```
 ## OUTPUT
-$ ./sem.o 
-
-
+$ gcc sem.c -o sem
+$ ./sem
+```
+Producer is producing data
+Producer finished
+Consumer is consuming data
+Consumer finished
+```
 $ ipcs
-
-
-
-
-
+```
+------ Semaphore Arrays --------
+key        semid      owner      perms      nsems
+```
 # RESULT:
 The program is executed successfully.
