@@ -59,6 +59,7 @@ int main() {
 ```
 ## OUTPUT
 $ gcc sem.c -o sem
+
 $ ./sem
 ```
 Producer is producing data
